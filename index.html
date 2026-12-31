@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080b1d">
+  <title>One More Chapter</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: #080b1d;
+      color: #fff;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+    #preNewYearVideo, #backgroundVideo {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #080b1d;
+      z-index: 0;
+      visibility: hidden;
+    }
+    #videoOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background: rgba(4, 7, 24, .42);
+      display: none;
+      pointer-events: none;
+    }
+    main {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+    }
+    #startScreen {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+    }
+    /* Intentionally plain: the opening screen contains only this button. */
+    #startButton {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: 16px Arial, sans-serif;
+      cursor: pointer;
+      padding: 12px 18px;
+    }
+    #experience {
+      display: none;
+      min-height: 100vh;
+      padding: 12vh 7vw 8vh;
+      text-align: center;
+    }
+    #countdownArea {
+      min-height: 65vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 22px;
+    }
+    .eyebrow {
+      margin: 0;
+      font: 12px Arial, sans-serif;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.78);
+    }
+    #countdown {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: clamp(14px, 4vw, 48px);
+      font-family: Arial, sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    .timeUnit { min-width: 62px; }
+    .number {
+      display: block;
+      font-size: clamp(42px, 8vw, 88px);
+      line-height: 1;
+      font-weight: 300;
+      text-shadow: 0 0 22px rgba(180,190,255,.45);
+    }
+    .unitLabel {
+      display: block;
+      margin-top: 12px;
+      font-size: 10px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.65);
+    }
+    #newYearTitle {
+      display: none;
+      font-size: clamp(38px, 8vw, 82px);
+      font-weight: normal;
+      margin: 0;
+      text-shadow: 0 0 28px rgba(255,210,150,.55);
+    }
+    #celebrateButton {
+      display: none;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: 16px Arial, sans-serif;
+      cursor: pointer;
+      padding: 12px 18px;
+    }
+    #letter {
+      display: none;
+      max-width: 720px;
+      margin: 0 auto;
+      text-align: left;
+      opacity: 0;
+      transition: opacity 1.8s ease;
+      line-height: 1.85;
+      font-size: clamp(16px, 2vw, 19px);
+    }
+    #letter.visible { opacity: 1; }
+    #letter p { margin: 0 0 1.25em; }
+    #signature {
+      margin-top: 2em;
+      text-align: right;
+      white-space: pre-line;
+    }
+    @media (max-width: 520px) {
+      #experience { padding: 10vh 7vw 7vh; }
+      #countdownArea { min-height: 58vh; }
+      #countdown { gap: 20px 24px; }
+      .timeUnit { min-width: 55px; }
+      .unitLabel { font-size: 9px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #letter { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Keep these media files beside this HTML file, using the filenames below. -->
+  <video id="preNewYearVideo" playsinline loop muted preload="auto">
+    <source src="before.mp4" type="video/mp4">
+  </video>
+  <video id="backgroundVideo" playsinline loop muted preload="auto">
+    <source src="videoplayback.mp4" type="video/mp4">
+  </video>
+  <div id="videoOverlay"></div>
+  <audio id="backgroundMusic" loop preload="auto">
+    <source src="Fireworks Sound Effects (No Copyright).mp3" type="audio/mpeg">
+  </audio>
+
+  <main>
+    <section id="startScreen">
+      <button id="startButton" type="button">Start</button>
+    </section>
+
+    <section id="experience" aria-live="polite">
+      <div id="countdownArea">
+        <p class="eyebrow" id="countdownLabel">Until a new chapter begins</p>
+        <div id="countdown" aria-label="Countdown to New Year">
+          <div class="timeUnit"><span class="number" id="days">00</span><span class="unitLabel">Days</span></div>
+          <div class="timeUnit"><span class="number" id="hours">00</span><span class="unitLabel">Hours</span></div>
+          <div class="timeUnit"><span class="number" id="minutes">00</span><span class="unitLabel">Minutes</span></div>
+          <div class="timeUnit"><span class="number" id="seconds">00</span><span class="unitLabel">Seconds</span></div>
+        </div>
+        <h1 id="newYearTitle">Happy New Year</h1>
+        <button id="celebrateButton" type="button">Celebrate</button>
+      </div>
+
+      <article id="letter">
+  <p>Dearest Maye,</p>
+
+  <p>My love,</p>
+
+  <p>Before 2026 becomes a memory, I want to take a moment to look back at everything this year has brought us.</p>
+
+  <p>Who would've thought that somewhere along the way, back in July, our story would begin? I never really knew how much those first conversations would come to mean to me, or how someone could slowly become such a meaningful part of my everyday life.</p>
+
+  <p>Maye, you've become one of the people I look forward to hearing from. Even through a screen, even with the distance between us, you've found ways to make ordinary days feel a little less ordinary.</p>
+
+  <p>Since then, we've shared laughter, little moments, conversations, and memories that I'll carry with me. Some days were exciting, some were simple, and some were far from easy. But each of them became a part of our story.</p>
+
+  <p>And my love, I wouldn't want to pretend that everything was perfect.</p>
+
+  <p>I know we haven't always understood each other perfectly. There were times we got hurt, times we struggled to find the right words, and moments when things could have gone differently. I won't pretend those moments didn't happen. Instead, I want to acknowledge them, because they taught me that loving someone isn't just about enjoying the happy days. It's also about listening, understanding, taking accountability, and learning to do better.</p>
+
+  <p>I hope that in the moments when I fell short, you know that I still have so much to learn. I don't want to be someone who only knows how to say the right things. I want my actions to show you that I'm willing to grow, too.</p>
+
+  <p>Maye, thank you.</p>
+
+  <p>Thank you for letting me share a part of your 2026. Thank you for your time, your smiles, our conversations, and even the little things you might not realize I remember. Thank you for being part of days that would've otherwise been just ordinary days to me.</p>
+
+  <p>I appreciate you not only for the happiness you've brought into my life, but also for the person you are. I hope you never forget that you deserve to be appreciated, understood, and loved for who you are.</p>
+
+  <p>My dearest, as we welcome 2027, I don't know everything that awaits us. I can't promise that every day will be easy, or that we'll never make mistakes. But I hope we continue learning about each other, understanding each other a little better, and making more memories worth looking back on.</p>
+
+  <p>I hope we get to experience more firsts together. More laughter, more little adventures, more stories to tell, and hopefully, more moments where the distance between us becomes a little less of a distance.</p>
+
+  <p>And one day, I hope we can look back at this chapter and smile, knowing that all these little moments were part of something that meant so much to us.</p>
+
+  <p>If there's one thing I want you to take with you into this new year, it's this:</p>
+
+  <p><strong>I'm thankful that July happened. I'm thankful that our paths crossed. And I'm thankful that I got to share this chapter of my life with you.</strong></p>
+
+  <p><strong>Happy New Year, Maye.</strong></p>
+
+  <p>Whatever this next chapter holds, I'm grateful that I got to welcome it with you in my heart.</p>
+
+  <p>Mahal na mahal po kita, my love.</p>
+
+  <div id="signature">With all my love,
+Jarred</div>
+</article>
+    </section>
+  </main>
+
+  <script>
+    // New Year in the Philippines (UTC+8): January 1, 2027 at 00:00.
+    const targetTime = Date.UTC(2026, 11, 31, 16, 0, 0);
+
+    const startScreen = document.getElementById("startScreen");
+    const startButton = document.getElementById("startButton");
+    const experience = document.getElementById("experience");
+    const countdown = document.getElementById("countdown");
+    const countdownLabel = document.getElementById("countdownLabel");
+    const newYearTitle = document.getElementById("newYearTitle");
+    const celebrateButton = document.getElementById("celebrateButton");
+    const letter = document.getElementById("letter");
+    const preNewYearVideo = document.getElementById("preNewYearVideo");
+    const backgroundVideo = document.getElementById("backgroundVideo");
+    const backgroundMusic = document.getElementById("backgroundMusic");
+
+    let intervalId = null;
+    let letterStarted = false;
+    let celebrationStarted = false;
+
+    startButton.addEventListener("click", () => {
+      startButton.disabled = true;
+      startScreen.style.display = "none";
+      experience.style.display = "block";
+
+      // The pre-midnight background video starts with the first click.
+      preNewYearVideo.style.visibility = "visible";
+      preNewYearVideo.play().catch(error => {
+        console.warn("Pre-New-Year background video could not play.", error);
+      });
+
+      // Fireworks and celebration music stay hidden/silent until the
+      // second click after midnight.
+      updateCountdown();
+      intervalId = setInterval(updateCountdown, 1000);
+    });
+
+    async function startNewYearMedia() {
+      if (celebrationStarted) return;
+      celebrationStarted = true;
+      celebrateButton.disabled = true;
+
+      // The second click switches to the fireworks video and starts the audio.
+      backgroundVideo.style.visibility = "visible";
+      preNewYearVideo.pause();
+      preNewYearVideo.style.visibility = "hidden";
+      document.getElementById("videoOverlay").style.display = "block";
+
+      const mediaStarts = await Promise.allSettled([
+        backgroundVideo.play(),
+        backgroundMusic.play()
+      ]);
+
+      mediaStarts.forEach((result, index) => {
+        if (result.status === "rejected") {
+          console.warn(
+            index === 0
+              ? "Fireworks video could not play. Check videoplayback.mp4."
+              : "Background audio could not play. Check the MP3 filename and format.",
+            result.reason
+          );
+        }
+      });
+
+      celebrateButton.style.display = "none";
+      newYearTitle.style.display = "block";
+      revealLetter();
+    }
+
+    celebrateButton.addEventListener("click", startNewYearMedia);
+
+    function updateCountdown() {
+      const remaining = targetTime - Date.now();
+
+      if (remaining <= 0) {
+        clearInterval(intervalId);
+        countdown.style.display = "none";
+        countdownLabel.textContent = "A new chapter begins";
+        celebrateButton.style.display = "inline-block";
+        return;
+      }
+
+      const totalSeconds = Math.floor(remaining / 1000);
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+
+      document.getElementById("days").textContent = String(days).padStart(2, "0");
+      document.getElementById("hours").textContent = String(hours).padStart(2, "0");
+      document.getElementById("minutes").textContent = String(minutes).padStart(2, "0");
+      document.getElementById("seconds").textContent = String(seconds).padStart(2, "0");
+    }
+
+    function revealLetter() {
+      if (letterStarted) return;
+      letterStarted = true;
+      letter.style.display = "block";
+      requestAnimationFrame(() => letter.classList.add("visible"));
+
+      const paragraphs = Array.from(letter.querySelectorAll("p"));
+      const signature = document.getElementById("signature");
+      const allParts = [...paragraphs, signature];
+
+      allParts.forEach(part => {
+        part.dataset.fullText = part.textContent;
+        part.textContent = "";
+      });
+
+      let partIndex = 0;
+      let charIndex = 0;
+
+      function typeNext() {
+        if (partIndex >= allParts.length) return;
+
+        const current = allParts[partIndex];
+        const fullText = current.dataset.fullText;
+
+        if (charIndex < fullText.length) {
+          current.textContent += fullText.charAt(charIndex);
+          const character = fullText.charAt(charIndex);
+          charIndex++;
+          let delay = 42;
+          if (".!?".includes(character)) delay = 420;
+          else if (",;:".includes(character)) delay = 190;
+          setTimeout(typeNext, delay);
+        } else {
+          partIndex++;
+          charIndex = 0;
+          setTimeout(typeNext, 650);
+        }
+      }
+
+      setTimeout(typeNext, 1200);
+    }
+  </script>
+</body>
+</html>
